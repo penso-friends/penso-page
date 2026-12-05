@@ -1,9 +1,20 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ChevronDown, PenSquare, RefreshCw, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Lock,
+  PenSquare,
+  RefreshCw,
+  Unlock,
+  X,
+} from 'lucide-react';
 import {
   createInquiry,
   fetchInquiries,
   isSupabaseConfigured,
+  unlockSecretInquiry,
 } from '../lib/inquiriesApi';
 
 const CATEGORIES = [
@@ -113,6 +124,7 @@ function normalizePost(row) {
     status: resolvedStatus,
     body: row.body || '',
     reply: replyText,
+    isSecret: Boolean(row.is_secret ?? row.isSecret),
   };
 }
 
@@ -134,9 +146,18 @@ export function CommunityPage() {
   const [formAuthor, setFormAuthor] = useState('');
   const [formTitle, setFormTitle] = useState('');
   const [formBody, setFormBody] = useState('');
+  const [formIsSecret, setFormIsSecret] = useState(false);
+  const [formPassword, setFormPassword] = useState('');
+  const [showFormPassword, setShowFormPassword] = useState(false);
   const [honeypot, setHoneypot] = useState(''); // hidden bot trap
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+
+  // Secret post unlock state (kept in memory only)
+  const [unlockedMap, setUnlockedMap] = useState({});
+  const [unlockInputs, setUnlockInputs] = useState({});
+  const [unlockingId, setUnlockingId] = useState(null);
+  const [unlockErrors, setUnlockErrors] = useState({});
 
   useEffect(() => {
     if (!configured) return undefined;
@@ -186,8 +207,53 @@ export function CommunityPage() {
     setFormAuthor('');
     setFormTitle('');
     setFormBody('');
+    setFormIsSecret(false);
+    setFormPassword('');
+    setShowFormPassword(false);
     setHoneypot('');
     setFormError('');
+  };
+
+  const handleUnlock = async (e, postId) => {
+    e.preventDefault();
+    const pw = unlockInputs[postId] || '';
+    if (pw.length !== 4) {
+      setUnlockErrors((prev) => ({
+        ...prev,
+        [postId]: '비밀번호 4글자를 입력해 주세요.',
+      }));
+      return;
+    }
+
+    setUnlockErrors((prev) => ({ ...prev, [postId]: '' }));
+    setUnlockingId(postId);
+    try {
+      const unlocked = await unlockSecretInquiry(postId, pw);
+      if (!unlocked) {
+        setUnlockErrors((prev) => ({
+          ...prev,
+          [postId]: '비밀번호가 일치하지 않습니다.',
+        }));
+        return;
+      }
+
+      setUnlockedMap((prev) => ({
+        ...prev,
+        [postId]: {
+          title: unlocked.title || '',
+          body: unlocked.body || '',
+          reply: (unlocked.reply || '').trim() || null,
+        },
+      }));
+      setUnlockInputs((prev) => ({ ...prev, [postId]: '' }));
+    } catch (err) {
+      setUnlockErrors((prev) => ({
+        ...prev,
+        [postId]: err.message || '비밀글 확인 중 오류가 발생했습니다.',
+      }));
+    } finally {
+      setUnlockingId(null);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -217,6 +283,10 @@ export function CommunityPage() {
       setFormError('내용은 5~2000자로 입력해 주세요.');
       return;
     }
+    if (formIsSecret && formPassword.length !== 4) {
+      setFormError('비밀글 비밀번호는 정확히 4글자로 입력해 주세요.');
+      return;
+    }
 
     // Client-side 60s cooldown
     try {
@@ -242,6 +312,8 @@ export function CommunityPage() {
         title,
         author,
         body,
+        isSecret: formIsSecret,
+        password: formIsSecret ? formPassword : null,
       });
 
       try {
@@ -254,14 +326,26 @@ export function CommunityPage() {
         created || {
           id: `temp-${Date.now()}`,
           category: formCategory,
-          title,
+          title: formIsSecret ? '비밀글입니다.' : title,
           author,
-          body,
+          body: formIsSecret ? '' : body,
           status: '접수됨',
           reply: null,
+          is_secret: formIsSecret,
           created_at: new Date().toISOString(),
         }
       );
+
+      if (formIsSecret) {
+        setUnlockedMap((prev) => ({
+          ...prev,
+          [normalized.id]: {
+            title,
+            body,
+            reply: null,
+          },
+        }));
+      }
 
       setPosts((prev) => {
         const next = [normalized, ...prev];
@@ -376,6 +460,14 @@ export function CommunityPage() {
           <ul className="penso-fade-in divide-y divide-slate-200/80 dark:divide-[#202A3E]">
             {filteredPosts.map((post) => {
               const isOpen = expandedId === post.id;
+              const unlocked = post.isSecret ? unlockedMap[post.id] : null;
+              const isLocked = post.isSecret && !unlocked;
+              const displayTitle = post.isSecret
+                ? unlocked?.title || '비밀글입니다.'
+                : post.title;
+              const displayBody = post.isSecret ? unlocked?.body || '' : post.body;
+              const displayReply = post.isSecret ? unlocked?.reply || null : post.reply;
+
               return (
                 <li key={post.id}>
                   <button
@@ -384,7 +476,7 @@ export function CommunityPage() {
                     aria-expanded={isOpen}
                     className="group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors"
                   >
-                    <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
                         className={`w-12 shrink-0 text-xs font-semibold ${
                           CATEGORY_TEXT[post.category] || 'text-slate-500'
@@ -392,8 +484,20 @@ export function CommunityPage() {
                       >
                         {CATEGORY_LABEL[post.category] || post.category}
                       </span>
-                      <span className="truncate text-sm font-medium text-[#0F172A] group-hover:text-[#142A52] dark:text-[#E6EAF2] dark:group-hover:text-white sm:text-[15px]">
-                        {post.title}
+                      {post.isSecret &&
+                        (isLocked ? (
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
+                        ) : (
+                          <Unlock className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+                        ))}
+                      <span
+                        className={`truncate text-sm font-medium sm:text-[15px] ${
+                          isLocked
+                            ? 'text-slate-500 group-hover:text-slate-700 dark:text-[#9BA8BD] dark:group-hover:text-zinc-200'
+                            : 'text-[#0F172A] group-hover:text-[#142A52] dark:text-[#E6EAF2] dark:group-hover:text-white'
+                        }`}
+                      >
+                        {displayTitle}
                       </span>
                     </div>
 
@@ -429,20 +533,66 @@ export function CommunityPage() {
                       <div className="mb-2 text-xs text-slate-400 dark:text-[#7D8BA1] sm:hidden">
                         {post.author} · {post.status} · {post.createdAt}
                       </div>
-                      <p className="whitespace-pre-wrap text-sm leading-[1.8] text-slate-600 dark:text-[#B5C0D2]">
-                        {post.body}
-                      </p>
 
-                      {post.reply && (
-                        <div className="mt-5 rounded-r-xl border-l-2 border-[#142A52] bg-[#142A52]/[0.05] px-4 py-3.5 backdrop-blur-xs dark:border-sky-400 dark:bg-sky-400/[0.08]">
-                          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#142A52] dark:text-sky-300">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Penso 답변</span>
-                          </div>
-                          <p className="mt-1.5 whitespace-pre-wrap text-sm leading-[1.8] text-[#0F172A] dark:text-[#E6EAF2]">
-                            {post.reply}
+                      {isLocked ? (
+                        <form
+                          onSubmit={(e) => handleUnlock(e, post.id)}
+                          className="max-w-md rounded-xl border border-slate-200/80 bg-white/50 p-4 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.03]"
+                        >
+                          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300">
+                            <Lock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                            <span>비밀글입니다. 비밀번호 4글자를 입력해 주세요.</span>
                           </p>
-                        </div>
+                          <div className="mt-3 flex items-center gap-2">
+                            <input
+                              type="password"
+                              value={unlockInputs[post.id] || ''}
+                              onChange={(e) =>
+                                setUnlockInputs((prev) => ({
+                                  ...prev,
+                                  [post.id]: e.target.value.slice(0, 4),
+                                }))
+                              }
+                              placeholder="비밀번호 4글자"
+                              maxLength={4}
+                              autoComplete="off"
+                              className="w-36 rounded-lg border border-slate-200/90 bg-white/80 px-3 py-2 text-sm tracking-widest text-[#0F172A] placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#142A52] focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#E6EAF2] dark:placeholder:text-[#6B7990] dark:focus:border-sky-400/60"
+                            />
+                            <button
+                              type="submit"
+                              disabled={unlockingId === post.id}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#142A52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0D1E3D] disabled:opacity-60 dark:bg-white dark:text-[#0F1420] dark:hover:bg-zinc-200"
+                            >
+                              {unlockingId === post.id && (
+                                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                              )}
+                              <span>확인</span>
+                            </button>
+                          </div>
+                          {unlockErrors[post.id] && (
+                            <p className="mt-2 text-xs font-medium text-rose-500 dark:text-rose-400">
+                              {unlockErrors[post.id]}
+                            </p>
+                          )}
+                        </form>
+                      ) : (
+                        <>
+                          <p className="whitespace-pre-wrap text-sm leading-[1.8] text-slate-600 dark:text-[#B5C0D2]">
+                            {displayBody}
+                          </p>
+
+                          {displayReply && (
+                            <div className="mt-5 rounded-r-xl border-l-2 border-[#142A52] bg-[#142A52]/[0.05] px-4 py-3.5 backdrop-blur-xs dark:border-sky-400 dark:bg-sky-400/[0.08]">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#142A52] dark:text-sky-300">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <span>Penso 답변</span>
+                              </div>
+                              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-[1.8] text-[#0F172A] dark:text-[#E6EAF2]">
+                                {displayReply}
+                              </p>
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
                   )}
@@ -557,6 +707,60 @@ export function CommunityPage() {
                   required
                   className="penso-scroll w-full resize-none rounded-xl border border-slate-200/90 bg-white/60 px-3.5 py-2.5 text-sm leading-relaxed text-[#0F172A] placeholder:text-slate-400 focus:border-[#142A52] focus:outline-none dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#E6EAF2] dark:placeholder:text-[#6B7990] dark:focus:border-sky-400/60"
                 />
+              </div>
+
+              {/* Secret Post Option */}
+              <div className="rounded-xl border border-slate-200/80 bg-white/40 px-3.5 py-3 dark:border-white/[0.08] dark:bg-white/[0.025]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-zinc-200">
+                    <input
+                      type="checkbox"
+                      checked={formIsSecret}
+                      onChange={(e) => {
+                        setFormIsSecret(e.target.checked);
+                        if (!e.target.checked) {
+                          setFormPassword('');
+                          setShowFormPassword(false);
+                        }
+                      }}
+                      className="h-4 w-4 rounded border-slate-300 accent-[#142A52] dark:border-white/20 dark:accent-sky-400"
+                    />
+                    <Lock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+                    <span>비밀글로 작성</span>
+                  </label>
+
+                  {formIsSecret && (
+                    <div className="relative flex items-center">
+                      <input
+                        type={showFormPassword ? 'text' : 'password'}
+                        value={formPassword}
+                        onChange={(e) => setFormPassword(e.target.value.slice(0, 4))}
+                        placeholder="비밀번호 4글자"
+                        maxLength={4}
+                        autoComplete="new-password"
+                        required
+                        className="w-36 rounded-lg border border-slate-200/90 bg-white/80 py-1.5 pl-3 pr-8 text-xs tracking-widest text-[#0F172A] placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#142A52] focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#E6EAF2] dark:placeholder:text-[#6B7990] dark:focus:border-sky-400/60"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowFormPassword((v) => !v)}
+                        className="absolute right-2 text-slate-400 hover:text-slate-600 dark:text-zinc-400 dark:hover:text-zinc-200"
+                        aria-label={showFormPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+                      >
+                        {showFormPassword ? (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        ) : (
+                          <Eye className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {formIsSecret && (
+                  <p className="mt-2 text-[11px] text-slate-500 dark:text-[#8C9AB0]">
+                    숫자·문자 자유롭게 4글자를 설정해 주세요. 비밀번호를 입력한 작성자와 관리자만 열람할 수 있습니다.
+                  </p>
+                )}
               </div>
 
               {formError && (
