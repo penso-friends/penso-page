@@ -88,13 +88,14 @@ export function GuidePage() {
           </button>
 
           {mobileMenuOpen && (
-            <nav className="mt-2 space-y-3 rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.04]">
-              {groups.map((group) => (
-                <div key={group.id}>
-                  <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#7D8BA1]">
-                    {group.label}
+            <nav className="mt-2 divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-white/[0.04]">
+              {groups.map((group, idx) => (
+                <div key={group.id} className={idx > 0 ? 'pt-3.5 mt-3.5' : ''}>
+                  <div className="flex items-center gap-2 px-1.5 text-xs font-bold tracking-wide text-[#142A52] dark:text-sky-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#142A52]/70 dark:bg-sky-400/80" />
+                    <span>{group.label}</span>
                   </div>
-                  <ul className="mt-1.5 space-y-0.5">
+                  <ul className="ml-2 mt-2 space-y-0.5 border-l border-slate-200/90 pl-3 dark:border-white/[0.1]">
                     {(group.docs || []).map((doc) => {
                       const active = doc.id === activeDocId;
                       return (
@@ -102,10 +103,10 @@ export function GuidePage() {
                           <button
                             type="button"
                             onClick={() => handleSelectDoc(doc.id)}
-                            className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                            className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                               active
-                                ? 'bg-[#142A52]/[0.08] font-semibold text-[#142A52] dark:bg-sky-400/12 dark:text-sky-200'
-                                : 'text-slate-600 hover:text-[#0F172A] dark:text-[#A8B3C5] dark:hover:text-[#E6EAF2]'
+                                ? 'bg-[#142A52]/[0.09] font-semibold text-[#142A52] dark:bg-sky-400/15 dark:text-sky-200'
+                                : 'text-slate-600 hover:bg-slate-200/40 hover:text-[#0F172A] dark:text-[#9BA8BD] dark:hover:bg-white/[0.04] dark:hover:text-[#E6EAF2]'
                             }`}
                           >
                             {doc.title}
@@ -131,26 +132,29 @@ export function GuidePage() {
               </span>
             </div>
 
-            <nav aria-label="사용법 목차" className="space-y-4">
-              {groups.map((group) => {
+            <nav aria-label="사용법 목차" className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+              {groups.map((group, idx) => {
                 const isExpanded = openGroups[group.id] !== false;
                 return (
-                  <div key={group.id}>
+                  <div key={group.id} className={idx > 0 ? 'pt-3.5 mt-3.5' : ''}>
                     <button
                       type="button"
                       onClick={() => toggleGroup(group.id)}
-                      className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:text-slate-700 dark:text-[#7D8BA1] dark:hover:text-[#B5C0D2]"
+                      className="flex w-full items-center justify-between px-1.5 py-1 text-xs font-bold tracking-wide text-[#142A52] transition-colors hover:text-[#0D1E3D] dark:text-sky-300 dark:hover:text-sky-200"
                     >
-                      <span>{group.label}</span>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#142A52]/70 dark:bg-sky-400/80" />
+                        <span>{group.label}</span>
+                      </span>
                       {isExpanded ? (
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-3.5 w-3.5 opacity-70" />
                       )}
                     </button>
 
                     {isExpanded && (
-                      <ul className="ml-2 mt-1 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-[#232D42]">
+                      <ul className="ml-2 mt-1.5 space-y-0.5 border-l border-slate-200/90 pl-3 dark:border-white/[0.1]">
                         {(group.docs || []).map((doc) => {
                           const active = doc.id === activeDocId;
                           return (
@@ -160,7 +164,7 @@ export function GuidePage() {
                                 onClick={() => handleSelectDoc(doc.id)}
                                 className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                                   active
-                                    ? 'bg-[#142A52]/[0.08] font-semibold text-[#142A52] dark:bg-sky-400/12 dark:text-sky-200'
+                                    ? 'bg-[#142A52]/[0.09] font-semibold text-[#142A52] dark:bg-sky-400/15 dark:text-sky-200'
                                     : 'text-slate-600 hover:bg-slate-200/50 hover:text-[#0F172A] dark:text-[#9BA8BD] dark:hover:bg-white/[0.04] dark:hover:text-[#E6EAF2]'
                                 }`}
                               >
