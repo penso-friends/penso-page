@@ -1,8 +1,8 @@
 {
   "name": "penso-page",
   "private": true,
-  "version": "1.0.4",
-  "type": "module",
+  "version": "1.0.5",
+  "type": "module",  
   "scripts": {
     "dev": "vite",
     "build": "vite build",
