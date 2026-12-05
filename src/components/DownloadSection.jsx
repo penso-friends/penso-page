@@ -28,7 +28,7 @@ function OsDownloadDropdownCard({
 
   return (
     <div
-      className={`relative flex flex-col justify-between rounded-2xl bg-white/60 p-7 backdrop-blur-md transition-colors dark:bg-white/[0.035] ${
+      className={`relative flex flex-col justify-between rounded-2xl bg-white/60 p-4 backdrop-blur-md transition-colors dark:bg-white/[0.035] md:p-5 lg:p-7 ${
         isOpen ? 'z-30' : 'z-0'
       } ${
         recommended
@@ -79,18 +79,18 @@ function OsDownloadDropdownCard({
               type="button"
               onClick={onToggle}
               aria-expanded={isOpen}
-              className={`inline-flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
+              className={`inline-flex w-full items-center justify-between gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all md:px-4 md:py-3 md:text-sm ${
                 recommended
                   ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-[#0A0B0E] dark:hover:bg-zinc-200'
                   : 'border border-zinc-200 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-zinc-100 dark:hover:bg-white/[0.14]'
               }`}
             >
-              <span className="inline-flex items-center gap-2">
-                <Download className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap md:gap-2">
+                <Download className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4" />
                 <span>{title} 다운로드</span>
               </span>
               <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
+                className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
                   isOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -267,7 +267,7 @@ export function DownloadSection({
       </div>
 
       {/* Single Row: Windows | macOS | Android & iOS (stacked vertically) */}
-      <div className="relative z-20 mt-10 grid grid-cols-1 gap-5 sm:mt-12 lg:grid-cols-3">
+      <div className="relative z-20 mt-10 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 md:gap-4 lg:gap-5">
         <OsDownloadDropdownCard
           icon={Monitor}
           title="Windows"
@@ -297,67 +297,64 @@ export function DownloadSection({
         />
 
         {/* Right Column: Android & iOS stacked vertically */}
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-1 items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/60 px-5 py-4 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035]">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-200">
+        <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
+          <div className="flex flex-1 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/60 px-3.5 py-3 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] md:gap-3 md:px-4 md:py-3.5 lg:gap-4 lg:px-5 lg:py-4">
+            <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
+              <div className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-200 md:h-9 md:w-9">
                 <Smartphone className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">Android</h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Google Play 출시 예정</p>
+                <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400 md:text-xs">Google Play 출시 예정</p>
               </div>
             </div>
             {androidUrl ? (
               <a
                 href={androidUrl}
                 download={androidFileName}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white/60 px-3 py-1.5 text-xs font-semibold text-zinc-800 backdrop-blur-sm hover:bg-white/80 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/80 bg-white/60 px-2.5 py-1 text-xs font-semibold text-zinc-800 backdrop-blur-sm hover:bg-white/80 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08] md:px-3 md:py-1.5"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>APK</span>
               </a>
             ) : (
-              <span className="shrink-0 rounded-full bg-slate-200/60 px-2.5 py-1 text-[11px] font-medium text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400">
+              <span className="shrink-0 rounded-full bg-slate-200/60 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400 md:px-2.5 md:py-1 md:text-[11px]">
                 준비 중
               </span>
             )}
           </div>
 
-          <div className="flex flex-1 items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/60 px-5 py-4 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035]">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-200">
+          <div className="flex flex-1 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/60 px-3.5 py-3 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] md:gap-3 md:px-4 md:py-3.5 lg:gap-4 lg:px-5 lg:py-4">
+            <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
+              <div className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-200 md:h-9 md:w-9">
                 <Smartphone className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">iOS</h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">App Store 출시 예정</p>
+                <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400 md:text-xs">App Store 출시 예정</p>
               </div>
             </div>
-            <span className="shrink-0 rounded-full bg-slate-200/60 px-2.5 py-1 text-[11px] font-medium text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400">
+            <span className="shrink-0 rounded-full bg-slate-200/60 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400 md:px-2.5 md:py-1 md:text-[11px]">
               준비 중
             </span>
           </div>
         </div>
       </div>
 
-      {/* Minimal Security Notice */}
-      <div className="mt-6 flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white/60 px-5 py-3.5 text-xs text-zinc-500 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-zinc-400 md:flex-row md:items-center md:justify-between">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200">
-          <ShieldAlert className="h-4 w-4 text-amber-400" />
-          최초 실행 시 보안 경고가 뜨면
-        </span>
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-          <span>
-            <strong className="font-semibold text-zinc-800 dark:text-zinc-200">Windows</strong>{' '}
-            추가 정보 → 실행
-          </span>
-          <span className="hidden text-zinc-300 dark:text-zinc-700 sm:inline">·</span>
-          <span>
-            <strong className="font-semibold text-zinc-800 dark:text-zinc-200">macOS</strong>{' '}
-            시스템 설정 → 개인정보 보호 및 보안 → 그대로 열기
-          </span>
-        </div>
+      {/* Minimal Security Notice (borderless vertical warning) */}
+      <div className="mt-8 flex flex-col items-center gap-1.5 text-center text-[13px] text-zinc-700 dark:text-zinc-300">
+        <p className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+          <ShieldAlert className="h-4 w-4 shrink-0" />
+          <span>최초 실행 시 보안 경고가 뜨면</span>
+        </p>
+        <p>
+          <strong className="font-semibold text-zinc-900 dark:text-white">Windows</strong>{' '}
+          추가 정보 → 실행
+        </p>
+        <p>
+          <strong className="font-semibold text-zinc-900 dark:text-white">macOS</strong>{' '}
+          시스템 설정 → 개인정보 보호 및 보안 → 그대로 열기
+        </p>
       </div>
     </div>
   );
