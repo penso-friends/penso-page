@@ -13,6 +13,7 @@ import { SITE_CONFIG } from '../config/siteConfig';
 
 function OsDownloadDropdownCard({
   icon: Icon,
+  platform,
   title,
   subtitle,
   version,
@@ -23,6 +24,7 @@ function OsDownloadDropdownCard({
   options,
   isOpen,
   onToggle,
+  onTrackDownload,
 }) {
   const availableOptions = options.filter((opt) => Boolean(opt.asset?.downloadUrl));
 
@@ -105,7 +107,15 @@ function OsDownloadDropdownCard({
                         key={opt.key}
                         href={opt.asset.downloadUrl}
                         download={opt.asset.name}
-                        onClick={onToggle}
+                        onClick={() => {
+                          onTrackDownload?.({
+                            platform,
+                            fileKey: opt.key,
+                            fileName: opt.asset.name,
+                            version,
+                          });
+                          onToggle();
+                        }}
                         className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-white/[0.07]"
                       >
                         <div className="min-w-0">
@@ -160,6 +170,7 @@ export function DownloadSection({
   error,
   onRetry,
   userOS,
+  onTrackDownload,
 }) {
   const [openMenu, setOpenMenu] = useState(null); // 'windows' | 'macos' | null
   const containerRef = useRef(null);
@@ -270,6 +281,7 @@ export function DownloadSection({
       <div className="relative z-20 mt-10 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 md:gap-4 lg:gap-5">
         <OsDownloadDropdownCard
           icon={Monitor}
+          platform="windows"
           title="Windows"
           subtitle="Windows 10 / 11 (64-bit) · .exe"
           version={release?.version}
@@ -280,10 +292,12 @@ export function DownloadSection({
           options={windowsOptions}
           isOpen={openMenu === 'windows'}
           onToggle={() => setOpenMenu((prev) => (prev === 'windows' ? null : 'windows'))}
+          onTrackDownload={onTrackDownload}
         />
 
         <OsDownloadDropdownCard
           icon={Laptop}
+          platform="macos"
           title="macOS"
           subtitle="Apple Silicon (M1~M4) · Intel · .dmg"
           version={release?.version}
@@ -294,6 +308,7 @@ export function DownloadSection({
           options={macOptions}
           isOpen={openMenu === 'macos'}
           onToggle={() => setOpenMenu((prev) => (prev === 'macos' ? null : 'macos'))}
+          onTrackDownload={onTrackDownload}
         />
 
         {/* Right Column: Android & iOS stacked vertically */}
@@ -312,6 +327,14 @@ export function DownloadSection({
               <a
                 href={androidUrl}
                 download={androidFileName}
+                onClick={() =>
+                  onTrackDownload?.({
+                    platform: 'android',
+                    fileKey: 'android-apk',
+                    fileName: androidFileName || 'penso-android.apk',
+                    version: release?.version,
+                  })
+                }
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/80 bg-white/60 px-2.5 py-1 text-xs font-semibold text-zinc-800 backdrop-blur-sm hover:bg-white/80 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08] md:px-3 md:py-1.5"
               >
                 <Download className="h-3.5 w-3.5" />

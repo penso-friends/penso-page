@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { getPrimaryDownloadInfo, useLatestRelease } from './hooks/useLatestRelease';
 import { useUserOS } from './hooks/useUserOS';
+import { recordDownload } from './lib/downloadsApi';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Navbar } from './components/Navbar';
 import { SlideIndicator } from './components/SlideIndicator';
@@ -53,6 +54,10 @@ export default function App() {
 
   const { release, loading, error, retry } = useLatestRelease();
   const userOS = useUserOS();
+
+  const handleTrackDownload = useCallback(({ platform, fileKey, fileName, version }) => {
+    recordDownload({ platform, fileKey, fileName, version });
+  }, []);
 
   useEffect(() => {
     activeSlideRef.current = activeSlide;
@@ -320,6 +325,19 @@ export default function App() {
                         <a
                           href={primaryDownload.asset.downloadUrl}
                           download={primaryDownload.asset.name}
+                          onClick={() =>
+                            handleTrackDownload({
+                              platform: primaryDownload.os,
+                              fileKey:
+                                primaryDownload.os === 'macos'
+                                  ? primaryDownload.subLabel === 'Intel'
+                                    ? 'mac-x64'
+                                    : 'mac-arm64'
+                                  : 'win-installer',
+                              fileName: primaryDownload.asset.name,
+                              version: release?.version,
+                            })
+                          }
                           className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 dark:bg-white dark:text-[#0A0B0E] dark:hover:bg-zinc-200"
                         >
                           <Download className="h-4 w-4" />
@@ -368,6 +386,16 @@ export default function App() {
                         <a
                           href={altMacAsset.asset.downloadUrl}
                           download={altMacAsset.asset.name}
+                          onClick={() =>
+                            handleTrackDownload({
+                              platform: 'macos',
+                              fileKey: altMacAsset.label.includes('Intel')
+                                ? 'mac-x64'
+                                : 'mac-arm64',
+                              fileName: altMacAsset.asset.name,
+                              version: release?.version,
+                            })
+                          }
                           className="inline-flex items-center gap-1 px-2 text-xs font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-white"
                         >
                           <Download className="h-3.5 w-3.5" />
@@ -438,6 +466,7 @@ export default function App() {
                     error={error}
                     onRetry={retry}
                     userOS={userOS}
+                    onTrackDownload={handleTrackDownload}
                   />
                 </div>
                 <Footer onOpenPrivacy={() => handleSelectTab('privacy')} />
