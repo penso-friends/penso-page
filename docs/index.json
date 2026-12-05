@@ -100,22 +100,22 @@
         "file": "ai/api-key.md"
       },
       {
-        "id": "proofread",
-        "title": "퇴고하기",
-        "lead": "선택한 구간의 비문·호흡·묘사를 원문과 비교하며 퇴고합니다.",
-        "file": "ai/proofread.md"
+        "id": "review",
+        "title": "감평",
+        "lead": "작성한 회차나 구간의 흐름·몰입감·개선 포인트를 독자 시선으로 피드백받습니다.",
+        "file": "ai/review.md"
+      },
+      {
+        "id": "spellcheck",
+        "title": "맞춤법 검사",
+        "lead": "오탈자, 띄어쓰기, 어색한 조사를 문맥에 맞게 꼼꼼하게 교정합니다.",
+        "file": "ai/spellcheck.md"
       },
       {
         "id": "alternatives",
-        "title": "대체 표현",
+        "title": "대체 표현 찾기",
         "lead": "단어나 문장을 드래그해 상황에 어울리는 다양한 대체 표현을 추천받습니다.",
         "file": "ai/alternatives.md"
-      },
-      {
-        "id": "style-guide",
-        "title": "문체 관리",
-        "lead": "작품 고유의 서술 톤과 어조 규칙을 등록해 AI 결과물에 일관되게 반영합니다.",
-        "file": "ai/style-guide.md"
       }
     ]
   },

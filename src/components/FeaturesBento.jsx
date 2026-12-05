@@ -35,8 +35,8 @@ const FEATURES = [
   {
     icon: Sparkles,
     iconBg: 'bg-violet-50 text-violet-600 dark:bg-violet-400/12 dark:text-violet-300',
-    title: 'AI 퇴고',
-    desc: '내가 쓰는 AI를 연결해 효율적으로 퇴고합니다.',
+    title: 'AI 집필 보조',
+    desc: '내가 쓰는 AI를 연결해 감평, 맞춤법 검사, 대체 표현 찾기를 활용합니다.',
   },
   {
     icon: Moon,
