@@ -3,18 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Penso(펜소) — 오직 이야기에만 집중하는 웹소설 집필 & 설정 관리 공간</title>
+    <title>펜소(Penso) — 무료 소설·웹소설 글쓰기 프로그램 &amp; 설정집 에디터</title>
     <meta
       name="description"
-      content="회원가입과 구독료 없는 로컬-퍼스트 웹소설 전용 에디터 Penso(펜소). 회차별 플롯·복선·등장인물 연결, 통합 설정집 위키, 멀티 마인드맵, 기기 간 암호화 동기화를 무료로 경험해 보세요."
+      content="회원가입과 구독료 없는 무료 글쓰기 프로그램 펜소(Penso). 소설·웹소설 집필부터 통합 설정집 위키, 인물 관계도 마인드맵, 회차별 플롯·복선 관리, 기기 간 암호화 동기화까지 Windows와 macOS에서 무료로 사용해 보세요."
     />
-    <meta property="og:title" content="Penso(펜소) — 웹소설 집필 & 설정 관리 에디터" />
+    <meta
+      name="keywords"
+      content="펜소, Penso, 글쓰기, 글쓰기 프로그램, 무료 글쓰기 프로그램, 웹소설 글쓰기, 소설 쓰기 프로그램, 글쓰기 에디터, 설정집, 인물 관계도, 마인드맵, 플롯 관리, 집필 프로그램, 로컬 에디터"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0F1420" />
+    <link rel="canonical" href="https://penso.ink/" />
+
+    <!-- Open Graph (카카오톡, 네이버, 디스코드, SNS 공유 미리보기) -->
+    <meta property="og:site_name" content="펜소 (Penso)" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://penso.ink/" />
+    <meta property="og:title" content="펜소(Penso) — 무료 소설·웹소설 글쓰기 &amp; 설정 관리 프로그램" />
     <meta
       property="og:description"
-      content="소설의 첫 문장부터 완결까지, 오직 이야기에만 집중하는 로컬-퍼스트 웹소설 집필 공간"
+      content="소설의 첫 문장부터 완결까지, 오직 이야기에만 집중하는 로컬-퍼스트 무료 글쓰기 공간. 설정집 위키, 인물 관계도 마인드맵, 암호화 동기화를 지원합니다."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://penso.ink/preview-dark-wide.jpg" />
+    <meta property="og:image:alt" content="펜소(Penso) 글쓰기 에디터 및 설정집 위키 화면" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="펜소(Penso) — 무료 소설·웹소설 글쓰기 프로그램" />
+    <meta
+      name="twitter:description"
+      content="회원가입·구독료 없는 로컬-퍼스트 소설·웹소설 집필 에디터. 설정집 위키, 인물 관계도 마인드맵, 암호화 동기화 지원."
+    />
+    <meta name="twitter:image" content="https://penso.ink/preview-dark-wide.jpg" />
+
     <link rel="icon" type="image/png" href="./penso-icon.png" />
+    <link rel="apple-touch-icon" href="./penso-icon.png" />
+
+    <!-- 구조화 데이터 (Google 리치 검색 결과용 JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "펜소 (Penso)",
+            "alternateName": ["Penso", "펜소", "펜소 글쓰기"],
+            "url": "https://penso.ink/",
+            "inLanguage": "ko"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "펜소 (Penso)",
+            "alternateName": ["Penso", "펜소", "펜소 에디터"],
+            "url": "https://penso.ink/",
+            "downloadUrl": "https://github.com/penso-friends/penso-release/releases/latest",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Windows, macOS",
+            "inLanguage": "ko",
+            "description": "회원가입과 구독료 없는 로컬-퍼스트 무료 소설·웹소설 글쓰기 프로그램. 설정집 위키, 인물 관계도 마인드맵, 회차별 플롯·복선 관리, 기기 간 암호화 동기화를 지원합니다.",
+            "image": "https://penso.ink/preview-dark-wide.jpg",
+            "screenshot": "https://penso.ink/preview-dark-wide.jpg",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "KRW"
+            },
+            "featureList": [
+              "로컬-퍼스트 오프라인 소설·웹소설 집필 에디터",
+              "통합 설정집 위키 및 자동 멘션",
+              "인물 관계도·세계관 멀티 마인드맵",
+              "회차별 플롯 및 복선 타임라인 관리",
+              "E2EE 종단간 암호화 기기 간 동기화"
+            ]
+          }
+        ]
+      }
+    </script>
     <link
       rel="preload"
       as="image"
@@ -53,6 +119,16 @@
   </head>
   <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#142A52]/15 selection:text-[#142A52] dark:bg-[#0F1420] dark:text-[#E6EAF2] dark:selection:bg-sky-400/20 dark:selection:text-sky-100">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;">
+        <h1>펜소(Penso) — 무료 소설·웹소설 글쓰기 프로그램 &amp; 설정집 에디터</h1>
+        <p>
+          회원가입과 구독료 없는 로컬-퍼스트 글쓰기 공간 펜소(Penso)입니다.
+          소설·웹소설 집필 에디터, 통합 설정집 위키, 인물 관계도 멀티 마인드맵, 회차별 플롯·복선 관리,
+          기기 간 종단간 암호화(E2EE) 동기화를 Windows와 macOS에서 무료로 사용할 수 있습니다.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
